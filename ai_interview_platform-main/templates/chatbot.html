@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}AI Chatbot — AI Interview Platform{% endblock %}
+
+{% block content %}
+<div class="page-wrapper">
+    <div class="container-main" style="max-width: 900px;">
+        <div class="card-glass">
+            <!-- Header -->
+            <div class="card-header">
+                <div class="card-icon icon-purple">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <div>
+                    <h2 class="section-title" style="margin-bottom: 2px;">AI Interview Assistant</h2>
+                    <p class="text-secondary" style="font-size: 0.9rem;">Ask any questions regarding technical concepts, interview tips, or career guidance.</p>
+                </div>
+            </div>
+
+            <!-- Chat Window -->
+            <div class="chat-window" id="chatWindow">
+                <!-- Welcome AI Bubble -->
+                <div class="chat-bubble bubble-ai">
+                    <i class="fas fa-robot text-cyan me-1"></i> Hi! I am your AI Interview Assistant. Ask me anything about interviews, coding, or career advice!
+                </div>
+
+                <!-- Previous Question & Answer if provided -->
+                {% if answer %}
+                    {% if request.form.get('question') %}
+                        <div class="chat-bubble bubble-user">
+                            <i class="fas fa-user me-1"></i> {{ request.form.get('question') }}
+                        </div>
+                    {% endif %}
+                    <div class="chat-bubble bubble-ai">
+                        <i class="fas fa-robot text-cyan me-1"></i> {{ answer }}
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Chat Input Form -->
+            <form action="/chatbot" method="POST" id="chatForm">
+                <div class="chat-input-wrap">
+                    <textarea name="question" id="questionInput" class="form-control form-control-no-icon" placeholder="Ask me anything..." rows="2" required></textarea>
+                    <button type="submit" class="btn btn-primary" style="height: 52px; padding: 0 24px;">
+                        <i class="fas fa-paper-plane"></i> Send
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const chatWindow = document.getElementById('chatWindow');
+    if (chatWindow) {
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+    }
+
+    const questionInput = document.getElementById('questionInput');
+    const chatForm = document.getElementById('chatForm');
+    if (questionInput && chatForm) {
+        questionInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                chatForm.submit();
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

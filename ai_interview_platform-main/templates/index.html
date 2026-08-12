@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+{% block title %}AI Interview Platform — Prepare Smarter With AI{% endblock %}
+{% block meta_desc %}AI Interview Platform — Practice coding interviews, aptitude quizzes, resume analysis, voice interviews, and AI chatbot — all in one place.{% endblock %}
+
+{% block content %}
+
+<!-- HERO SECTION -->
+<section class="hero">
+    <div class="hero-badge">
+        <i class="fas fa-robot"></i>
+        AI-Powered Career Preparation
+    </div>
+
+    <h1>
+        Prepare <span class="gradient-text">Smarter</span><br>
+        With AI
+    </h1>
+
+    <p class="hero-desc">
+        Practice coding interviews, aptitude tests, resume analysis,
+        voice interviews, AI chatbot interaction, and a real coding compiler
+        — all in one premium platform.
+    </p>
+
+    <div class="hero-actions">
+        <a href="/register" class="btn btn-primary btn-xl" id="hero-get-started">
+            <i class="fas fa-rocket"></i> Get Started Free
+        </a>
+        <a href="/login" class="btn btn-outline btn-xl" id="hero-login">
+            <i class="fas fa-right-to-bracket"></i> Sign In
+        </a>
+    </div>
+
+    <img src="https://cdn-icons-png.flaticon.com/512/4712/4712109.png"
+         alt="AI Robot" class="hero-image animate-float">
+</section>
+
+<!-- STATS SECTION -->
+<section class="stats-grid" aria-label="Platform statistics">
+    <div class="stat-card">
+        <div class="stat-num" id="count-students">10K+</div>
+        <div class="stat-label"><i class="fas fa-users"></i> Students</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-num">500+</div>
+        <div class="stat-label"><i class="fas fa-microphone"></i> Interviews</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-num">95%</div>
+        <div class="stat-label"><i class="fas fa-chart-line"></i> Success Rate</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-num">24/7</div>
+        <div class="stat-label"><i class="fas fa-clock"></i> Available</div>
+    </div>
+</section>
+
+<!-- FEATURES SECTION -->
+<section aria-labelledby="features-heading">
+    <div class="container-main">
+        <h2 id="features-heading" class="section-title text-center mb-3">
+            Everything You Need to <span class="gradient-text">Ace Your Interview</span>
+        </h2>
+        <p class="section-subtitle text-center">
+            A complete AI-powered toolkit to prepare, practice, and perform.
+        </p>
+    </div>
+
+    <div class="feature-grid">
+        <div class="feature-card">
+            <div class="f-icon icon-cyan">
+                <i class="fas fa-microphone"></i>
+            </div>
+            <h3>AI Mock Interview</h3>
+            <p>Practice technical and HR interviews with AI-generated questions and real-time evaluation.</p>
+        </div>
+        <div class="feature-card">
+            <div class="f-icon icon-purple">
+                <i class="fas fa-file-pdf"></i>
+            </div>
+            <h3>Resume Analyzer</h3>
+            <p>Upload your resume and get an instant ATS score with skill gap analysis and improvement tips.</p>
+        </div>
+        <div class="feature-card">
+            <div class="f-icon icon-orange">
+                <i class="fas fa-code"></i>
+            </div>
+            <h3>Real Compiler</h3>
+            <p>Run Python, C++, and Java code directly inside the platform with instant output.</p>
+        </div>
+        <div class="feature-card">
+            <div class="f-icon icon-gold">
+                <i class="fas fa-trophy"></i>
+            </div>
+            <h3>Leaderboard</h3>
+            <p>Compare your scores with other students and track your improvement over time.</p>
+        </div>
+        <div class="feature-card">
+            <div class="f-icon icon-green">
+                <i class="fas fa-robot"></i>
+            </div>
+            <h3>AI Chatbot</h3>
+            <p>Get instant answers to your interview questions, career advice, and coding doubts.</p>
+        </div>
+        <div class="feature-card">
+            <div class="f-icon icon-teal">
+                <i class="fas fa-volume-high"></i>
+            </div>
+            <h3>Voice Interview</h3>
+            <p>Practice speaking your answers using our voice-powered interview simulation.</p>
+        </div>
+        <div class="feature-card">
+            <div class="f-icon icon-pink">
+                <i class="fas fa-certificate"></i>
+            </div>
+            <h3>Certificates</h3>
+            <p>Earn a professional certificate upon completion and share it with employers.</p>
+        </div>
+        <div class="feature-card">
+            <div class="f-icon icon-red">
+                <i class="fas fa-circle-question"></i>
+            </div>
+            <h3>Aptitude Quiz</h3>
+            <p>Test your general knowledge and technical aptitude with our scored quiz system.</p>
+        </div>
+    </div>
+</section>
+
+<!-- TESTIMONIAL -->
+<section class="container-main" style="padding: 0 2rem 4rem;">
+    <div class="testimonial-card">
+        <div class="quote-icon">"</div>
+        <div class="stars">★★★★★</div>
+        <p>
+            "This platform completely transformed my interview preparation.
+            The AI mock interviews and resume analyzer helped me land my dream job!"
+        </p>
+        <div class="author">— Kupendra Reddy., Software Engineer</div>
+    </div>
+</section>
+
+<!-- CALL TO ACTION -->
+<section style="text-align:center; padding: 0 2rem 5rem;">
+    <div class="card-glass" style="max-width:700px; margin:0 auto; padding:3rem;">
+        <h2 style="font-size:2rem; font-weight:800; margin-bottom:1rem;">
+            Ready to Land Your <span class="gradient-text">Dream Job?</span>
+        </h2>
+        <p class="text-secondary mb-4">
+            Join thousands of students who've boosted their interview confidence with AI.
+        </p>
+        <div style="display:flex; gap:1rem; justify-content:center; flex-wrap:wrap;">
+            <a href="/register" class="btn btn-primary btn-lg" id="cta-register">
+                <i class="fas fa-user-plus"></i> Create Free Account
+            </a>
+            <a href="/admin" class="btn btn-ghost btn-lg" id="cta-admin">
+                <i class="fas fa-lock"></i> Admin Portal
+            </a>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

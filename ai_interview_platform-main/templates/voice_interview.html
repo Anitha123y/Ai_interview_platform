@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+
+{% block title %}Voice Interview — AI Interview Platform{% endblock %}
+
+{% block content %}
+<div class="page-wrapper">
+    <div class="container-main" style="max-width: 800px;">
+        <div class="card-glass text-center" style="padding: 3rem 2rem;">
+            <!-- Icon & Heading -->
+            <div class="card-icon icon-cyan" style="margin: 0 auto 1.5rem; width: 64px; height: 64px; font-size: 1.75rem;">
+                <i class="fas fa-microphone text-cyan"></i>
+            </div>
+            <h2 class="section-title mb-2">Voice Interview</h2>
+            <p class="section-subtitle" style="margin-bottom: 2.5rem;">Practice your interview answers by speaking. The AI will evaluate your responses.</p>
+
+            <!-- Microphone Button -->
+            <div class="mb-4">
+                <button id="micBtn" class="mic-button" type="button" aria-label="Toggle Recording">
+                    <i class="fas fa-microphone"></i>
+                </button>
+            </div>
+
+            <!-- Status Display -->
+            <div id="status" class="mb-3" style="font-size: 1.1rem; font-weight: 600; color: var(--text-secondary);">
+                Click microphone to start
+            </div>
+
+            <!-- Transcript Panel -->
+            <div id="transcriptContainer" class="mt-3" style="display: none; text-align: left;">
+                <label class="form-label" style="font-weight: 600;">
+                    <i class="fas fa-quote-left text-cyan me-1"></i> Live Transcript
+                </label>
+                <div id="transcript" class="output-panel" style="min-height: 120px; color: var(--text-primary);">
+                    Listening... Speak clearly into your microphone.
+                </div>
+            </div>
+
+            <!-- Back Button -->
+            <div class="mt-4">
+                <a href="/dashboard" class="btn btn-outline">
+                    <i class="fas fa-arrow-left"></i> Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const micBtn = document.getElementById('micBtn');
+    const statusDiv = document.getElementById('status');
+    const transcriptDiv = document.getElementById('transcript');
+    const transcriptContainer = document.getElementById('transcriptContainer');
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+        statusDiv.innerHTML = '<span class="text-red"><i class="fas fa-exclamation-triangle"></i> Speech Recognition is not supported in this browser.</span>';
+        micBtn.disabled = true;
+        micBtn.style.opacity = '0.5';
+        micBtn.style.cursor = 'not-allowed';
+        return;
+    }
+
+    const recognition = new SpeechRecognition();
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.lang = 'en-US';
+
+    let isRecording = false;
+
+    function startRecording() {
+        try {
+            recognition.start();
+            isRecording = true;
+            micBtn.classList.add('active');
+            statusDiv.innerHTML = '<span class="text-cyan"><i class="fas fa-circle-dot fa-pulse me-1"></i> Listening... Speak into your microphone</span>';
+            transcriptContainer.style.display = 'block';
+            transcriptDiv.textContent = 'Listening... Speak now.';
+        } catch (e) {
+            console.error(e);
+        }
+    }
+
+    function stopRecording() {
+        try {
+            recognition.stop();
+        } catch (e) {
+            console.error(e);
+        }
+        isRecording = false;
+        micBtn.classList.remove('active');
+        statusDiv.textContent = 'Click microphone to start';
+    }
+
+    micBtn.addEventListener('click', () => {
+        if (isRecording) {
+            stopRecording();
+        } else {
+            startRecording();
+        }
+    });
+
+    recognition.onresult = (event) => {
+        let transcriptText = '';
+        for (let i = 0; i < event.results.length; i++) {
+            transcriptText += event.results[i][0].transcript + ' ';
+        }
+        if (transcriptText.trim()) {
+            transcriptDiv.textContent = transcriptText.trim();
+        }
+    };
+
+    recognition.onerror = (event) => {
+        console.error('Speech recognition error:', event.error);
+        statusDiv.innerHTML = `<span class="text-red"><i class="fas fa-circle-xmark"></i> Error: ${event.error}</span>`;
+        stopRecording();
+    };
+
+    recognition.onend = () => {
+        if (isRecording) {
+            stopRecording();
+        }
+    };
+});
+</script>
+{% endblock %}

@@ -1,0 +1,53 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.pyc
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Virtual Environment
+venv/
+env/
+.venv/
+
+# Environment Variables — NEVER COMMIT
+.env
+
+# Temporary Compiler Files
+temp.py
+temp.cpp
+temp.exe
+temp
+Main.java
+Main.class
+
+# Uploaded Files (large binaries — generated at runtime)
+static/uploads/*
+static/resumes/*
+!static/uploads/.gitkeep
+!static/resumes/.gitkeep
+
+# PDF Certificates (generated at runtime)
+*_certificate.pdf
+AI_Interview_Certificate.pdf
+dark_certificate.pdf
+sa_certificate.pdf
+*.pdf
+
+# data/ folder — KEEP (contains Excel question banks)
+# Do NOT add data/ here
+
+# IDE & OS
+.vscode/
+.idea/
+*.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+.vercel

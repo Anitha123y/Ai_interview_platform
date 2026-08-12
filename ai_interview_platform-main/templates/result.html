@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block title %}Interview Result — AI Interview Platform{% endblock %}
+
+{% block content %}
+<div class="page-wrapper" style="display: flex; align-items: center; justify-content: center;">
+    <div class="container-main" style="max-width: 550px; width: 100%;">
+        <div class="card-glass score-display">
+            <i class="fas fa-trophy fa-3x text-gold mb-3"></i>
+            <h2 class="section-title mb-3">Interview Complete!</h2>
+
+            <div class="score-circle" style="--pct: {{ (score / 30 * 100)|round(1) }}%;">
+                <div class="score-inner">
+                    <div class="score-num">{{ score }}</div>
+                    <div class="score-total">/ 30</div>
+                </div>
+            </div>
+
+            <p class="section-subtitle mt-3 mb-4">
+                {% if score >= 24 %}
+                    <span class="text-green"><i class="fas fa-circle-check"></i> Outstanding Performance!</span> Excellent technical accuracy and articulation.
+                {% elif score >= 15 %}
+                    <span class="text-cyan"><i class="fas fa-thumbs-up"></i> Good Effort!</span> Solid responses with minor room for improvement.
+                {% else %}
+                    <span class="text-orange"><i class="fas fa-lightbulb"></i> Keep Practicing!</span> Review core concepts and try another attempt to improve your score.
+                {% endif %}
+            </p>
+
+            <div class="d-flex justify-between gap-2" style="justify-content: center; flex-wrap: wrap;">
+                <a href="/interview" class="btn btn-primary">
+                    <i class="fas fa-rotate-right"></i> Try Again
+                </a>
+                <a href="/dashboard" class="btn btn-outline">
+                    <i class="fas fa-gauge"></i> Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

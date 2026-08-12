@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard — AI Interview Platform{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout container-main">
+    <!-- Sidebar -->
+    <aside class="sidebar card-glass">
+        <div class="sidebar-user text-center" style="display: flex; flex-direction: column; align-items: center;">
+            {% if profile_pic %}
+                <img src="{{ url_for('static', filename='uploads/' + profile_pic) }}" alt="User Avatar" class="avatar-img-sidebar" style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 2px solid var(--neon-cyan); margin-bottom: 1rem;">
+            {% else %}
+                <i class="fa-solid fa-user-circle fa-4x text-muted" style="margin-bottom: 1rem;"></i>
+            {% endif %}
+            <h4 style="margin: 0;">{{ username }}</h4>
+            <p class="text-sm text-muted" style="margin: 0.5rem 0;">{{ email }}</p>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="/dashboard" class="active"><i class="fa-solid fa-gauge"></i> Dashboard</a>
+            <a href="/interview"><i class="fa-solid fa-microphone"></i> AI Interview</a>
+            <a href="/hr_interview"><i class="fa-solid fa-handshake"></i> HR Interview</a>
+            <a href="/quiz"><i class="fa-solid fa-circle-question"></i> Quiz</a>
+            <a href="/compiler"><i class="fa-solid fa-code"></i> Compiler</a>
+            <a href="/chatbot"><i class="fa-solid fa-robot"></i> AI Chatbot</a>
+            <a href="/voice_interview"><i class="fa-solid fa-volume-high"></i> Voice Interview</a>
+            <a href="/upload_resume"><i class="fa-solid fa-file-pdf"></i> Resume</a>
+            <a href="/resume_analyzer"><i class="fa-solid fa-magnifying-glass-chart"></i> Resume AI</a>
+            <a href="/score_history"><i class="fa-solid fa-chart-line"></i> Score History</a>
+            <a href="/leaderboard"><i class="fa-solid fa-trophy"></i> Leaderboard</a>
+            <a href="/certificate"><i class="fa-solid fa-certificate"></i> Certificate</a>
+            <a href="/logout" class="text-red"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="dashboard-main">
+        
+        <!-- Profile Banner -->
+        <section class="profile-banner card-glass">
+            <div class="profile-header d-flex align-items-center" style="display: flex; gap: 2rem; align-items: center;">
+                <div class="avatar-wrap" style="position: relative; display: inline-block;">
+                    {% if profile_pic %}
+                        <img src="{{ url_for('static', filename='uploads/' + profile_pic) }}" alt="Profile" style="width: 120px; height: 120px; border-radius: 50%; object-fit: cover; border: 3px solid var(--neon-cyan);">
+                    {% else %}
+                        <i class="fa-solid fa-user-circle fa-6x text-muted"></i>
+                    {% endif %}
+                    
+                    <div class="avatar-edit" onclick="document.getElementById('profile_upload').click();" style="position: absolute; bottom: 0; right: 0; background: var(--bg-card); border-radius: 50%; padding: 0.5rem; cursor: pointer; border: 1px solid var(--neon-cyan);">
+                        <i class="fa-solid fa-camera text-cyan"></i>
+                    </div>
+                </div>
+                
+                <form action="/upload_profile" method="POST" enctype="multipart/form-data" id="profile_form" style="display: none;">
+                    <input type="file" name="profile_pic" id="profile_upload" accept="image/*" onchange="document.getElementById('profile_form').submit();">
+                </form>
+
+                <div class="profile-info">
+                    <h2 style="margin: 0 0 0.5rem 0;">{{ username }}</h2>
+                    <p class="text-muted" style="margin: 0 0 1rem 0;"><i class="fa-regular fa-envelope"></i> {{ email }}</p>
+                    
+                    <div class="meta-badges d-flex" style="display: flex; gap: 1rem;">
+                        <span class="chip chip-cyan"><i class="fa-solid fa-star"></i> ATS: {{ ats_score if ats_score else 0 }}</span>
+                        <span class="chip chip-green"><i class="fa-solid fa-user-tie"></i> Candidate</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ATS Score Card -->
+        <section class="card-glass ats-score-card" style="margin-top: 2rem;">
+            <h3 class="section-title"><i class="fa-solid fa-chart-bar text-cyan"></i> ATS Resume Score</h3>
+            <div class="ats-section">
+                <div class="d-flex justify-content-between align-items-center" style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                    <span>Score</span>
+                    <span class="score-label font-weight-bold">{{ ats_score if ats_score else 0 }}/100</span>
+                </div>
+                <div class="progress-bar-wrap">
+                    <div class="progress-bar-fill" style="width: {{ ats_score if ats_score else 0 }}%;"></div>
+                </div>
+                <p class="text-sm text-muted" style="margin-top: 1rem;"><i class="fa-solid fa-lightbulb text-gold"></i> Upload your resume to improve your ATS score</p>
+            </div>
+        </section>
+
+        <!-- Quick Actions / Features -->
+        <section class="card-glass" style="margin-top: 2rem;">
+            <h3 class="section-title"><i class="fa-solid fa-bolt text-gold"></i> Quick Actions</h3>
+            <div class="feature-btn-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 1rem; margin-top: 1.5rem;">
+                <a href="/interview" class="feature-btn" style="text-align: center; padding: 1.5rem; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 12px; display: flex; flex-direction: column; align-items: center; gap: 1rem; text-decoration: none; color: inherit; transition: all 0.3s ease;">
+                    <i class="fa-solid fa-microphone icon-cyan fa-2x"></i>
+                    <span>AI Interview</span>
+                </a>
+                <a href="/quiz" class="feature-btn" style="text-align: center; padding: 1.5rem; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 12px; display: flex; flex-direction: column; align-items: center; gap: 1rem; text-decoration: none; color: inherit; transition: all 0.3s ease;">
+                    <i class="fa-solid fa-circle-question icon-purple fa-2x"></i>
+                    <span>Aptitude Quiz</span>
+                </a>
+                <a href="/chatbot" class="feature-btn" style="text-align: center; padding: 1.5rem; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 12px; display: flex; flex-direction: column; align-items: center; gap: 1rem; text-decoration: none; color: inherit; transition: all 0.3s ease;">
+                    <i class="fa-solid fa-robot icon-green fa-2x"></i>
+                    <span>AI Chatbot</span>
+                </a>
+                <a href="/compiler" class="feature-btn" style="text-align: center; padding: 1.5rem; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 12px; display: flex; flex-direction: column; align-items: center; gap: 1rem; text-decoration: none; color: inherit; transition: all 0.3s ease;">
+                    <i class="fa-solid fa-code icon-orange fa-2x"></i>
+                    <span>Code Compiler</span>
+                </a>
+                <a href="/voice_interview" class="feature-btn" style="text-align: center; padding: 1.5rem; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 12px; display: flex; flex-direction: column; align-items: center; gap: 1rem; text-decoration: none; color: inherit; transition: all 0.3s ease;">
+                    <i class="fa-solid fa-volume-high icon-cyan fa-2x" style="color: #20c997;"></i>
+                    <span>Voice Interview</span>
+                </a>
+                <a href="/upload_resume" class="feature-btn" style="text-align: center; padding: 1.5rem; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 12px; display: flex; flex-direction: column; align-items: center; gap: 1rem; text-decoration: none; color: inherit; transition: all 0.3s ease;">
+                    <i class="fa-solid fa-upload icon-cyan fa-2x"></i>
+                    <span>Upload Resume</span>
+                </a>
+                <a href="/resume_analyzer" class="feature-btn" style="text-align: center; padding: 1.5rem; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 12px; display: flex; flex-direction: column; align-items: center; gap: 1rem; text-decoration: none; color: inherit; transition: all 0.3s ease;">
+                    <i class="fa-solid fa-magnifying-glass-chart icon-purple fa-2x"></i>
+                    <span>Resume AI</span>
+                </a>
+                <a href="/leaderboard" class="feature-btn" style="text-align: center; padding: 1.5rem; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 12px; display: flex; flex-direction: column; align-items: center; gap: 1rem; text-decoration: none; color: inherit; transition: all 0.3s ease;">
+                    <i class="fa-solid fa-trophy icon-gold fa-2x"></i>
+                    <span>Leaderboard</span>
+                </a>
+                <a href="/score_history" class="feature-btn" style="text-align: center; padding: 1.5rem; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 12px; display: flex; flex-direction: column; align-items: center; gap: 1rem; text-decoration: none; color: inherit; transition: all 0.3s ease;">
+                    <i class="fa-solid fa-chart-line icon-green fa-2x"></i>
+                    <span>Score History</span>
+                </a>
+                <a href="/certificate" class="feature-btn" style="text-align: center; padding: 1.5rem; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 12px; display: flex; flex-direction: column; align-items: center; gap: 1rem; text-decoration: none; color: inherit; transition: all 0.3s ease;">
+                    <i class="fa-solid fa-certificate icon-orange fa-2x"></i>
+                    <span>Get Certificate</span>
+                </a>
+                <a href="/send_certificate" class="feature-btn" style="text-align: center; padding: 1.5rem; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 12px; display: flex; flex-direction: column; align-items: center; gap: 1rem; text-decoration: none; color: inherit; transition: all 0.3s ease;">
+                    <i class="fa-solid fa-envelope icon-red fa-2x" style="color: #e83e8c;"></i>
+                    <span>Email Certificate</span>
+                </a>
+                <a href="/hr_interview" class="feature-btn" style="text-align: center; padding: 1.5rem; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 12px; display: flex; flex-direction: column; align-items: center; gap: 1rem; text-decoration: none; color: inherit; transition: all 0.3s ease;">
+                    <i class="fa-solid fa-handshake icon-cyan fa-2x" style="color: #20c997;"></i>
+                    <span>HR Interview</span>
+                </a>
+            </div>
+            <!-- Embedded simple hover styles since feature-btn might not have styling for hover in global css yet or requires specificity -->
+            <style>
+                .feature-btn:hover { background: rgba(255, 255, 255, 0.08) !important; transform: translateY(-3px); }
+            </style>
+        </section>
+
+    </main>
+</div>
+{% endblock %}

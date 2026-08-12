@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block title %}Upload Resume — AI Interview Platform{% endblock %}
+
+{% block content %}
+<div class="page-wrapper">
+    <div class="container-main">
+        <div class="card-glass" style="max-width: 600px; margin: 0 auto;">
+            <div class="text-center mb-4">
+                <div class="card-icon icon-red mx-auto mb-3" style="width: 64px; height: 64px; font-size: 2rem; margin: 0 auto;">
+                    <i class="fas fa-file-pdf text-red"></i>
+                </div>
+                <h2 class="section-title mb-1">Upload Your Resume</h2>
+                <p class="section-subtitle mb-0">Get your ATS score instantly by uploading your PDF resume.</p>
+            </div>
+
+            <form action="/upload_resume" method="POST" enctype="multipart/form-data">
+                <div class="form-group mb-4">
+                    <div class="drop-zone" id="drop-zone">
+                        <i class="fas fa-cloud-arrow-up icon-cyan" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                        <p class="fw-700">Drag and drop your resume here</p>
+                        <p class="text-muted text-sm mb-2">or click to browse</p>
+                        <small class="chip chip-cyan">Supported: PDF</small>
+                        <input type="file" name="resume" accept=".pdf" id="resume-file" required>
+                    </div>
+                    <div id="file-name-display" class="mt-2 text-center text-cyan fw-600"></div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block btn-lg">
+                    <i class="fas fa-wand-magic-sparkles"></i> Analyze Resume
+                </button>
+            </form>
+
+            <div class="mt-4 text-center">
+                <a href="/dashboard" class="btn btn-ghost btn-sm">
+                    <i class="fas fa-arrow-left"></i> Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const fileInput = document.getElementById('resume-file');
+    const fileNameDisplay = document.getElementById('file-name-display');
+    const dropZone = document.getElementById('drop-zone');
+
+    if (fileInput && fileNameDisplay) {
+        fileInput.addEventListener('change', () => {
+            if (fileInput.files.length > 0) {
+                fileNameDisplay.textContent = 'Selected: ' + fileInput.files[0].name;
+            }
+        });
+    }
+
+    if (dropZone) {
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropZone.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropZone.classList.add('dragover');
+            }, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropZone.classList.remove('dragover');
+            }, false);
+        });
+    }
+</script>
+{% endblock %}

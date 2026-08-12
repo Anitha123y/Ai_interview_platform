@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% block title %}Quiz Result — AI Interview Platform{% endblock %}
+
+{% block content %}
+<div class="page-wrapper">
+    <div class="container-main" style="max-width: 600px;">
+        <div class="card-glass text-center" style="padding: 3rem 2rem;">
+
+            <!-- Icon -->
+            <div style="font-size: 3.5rem; margin-bottom: 1rem;">
+                {% if score == total %}
+                    <span style="color: var(--gold);">🏆</span>
+                {% elif score >= total * 0.6 %}
+                    <span style="color: var(--cyan);">⭐</span>
+                {% else %}
+                    <span style="color: var(--orange);">💪</span>
+                {% endif %}
+            </div>
+
+            <h2 style="font-size: 2rem; font-weight: 800; margin-bottom: 0.5rem;">
+                {% if score == total %}
+                    Perfect Score!
+                {% elif score >= total * 0.6 %}
+                    Quiz Completed!
+                {% else %}
+                    Keep Practicing!
+                {% endif %}
+            </h2>
+
+            <p class="text-secondary mb-4">
+                {% if score == total %}
+                    Outstanding! You answered every question correctly.
+                {% elif score >= total * 0.6 %}
+                    Great effort! You passed the quiz.
+                {% else %}
+                    Don't give up — every attempt makes you stronger.
+                {% endif %}
+            </p>
+
+            <!-- Score Circle -->
+            <div style="margin: 2rem auto; width: 160px; height: 160px; border-radius: 50%;
+                        background: conic-gradient(
+                            var(--cyan) {{ (score / total * 100)|int }}%,
+                            rgba(255,255,255,0.05) 0%
+                        );
+                        display: flex; align-items: center; justify-content: center;
+                        box-shadow: 0 0 40px rgba(34,211,238,0.25);
+                        position: relative;">
+                <div style="position: absolute; inset: 12px; border-radius: 50%;
+                            background: var(--bg-deep); display: flex; flex-direction: column;
+                            align-items: center; justify-content: center;">
+                    <span style="font-size: 2.25rem; font-weight: 900; color: var(--cyan);">
+                        {{ score }}
+                    </span>
+                    <span style="font-size: 0.85rem; color: var(--text-muted);">
+                        / {{ total }}
+                    </span>
+                </div>
+            </div>
+
+            <!-- Score Bar -->
+            <div style="margin: 1rem 0 2rem;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+                    <span class="text-secondary" style="font-size: 0.85rem;">Accuracy</span>
+                    <span class="text-cyan fw-700">{{ ((score / total) * 100)|int }}%</span>
+                </div>
+                <div class="progress-bar-wrap">
+                    <div class="progress-bar-fill" style="width: {{ ((score / total) * 100)|int }}%;"></div>
+                </div>
+            </div>
+
+            <!-- Chips -->
+            <div class="chips-wrap" style="justify-content: center; margin-bottom: 2rem;">
+                <span class="chip chip-green"><i class="fas fa-check"></i> {{ score }} Correct</span>
+                <span class="chip chip-red"><i class="fas fa-xmark"></i> {{ total - score }} Wrong</span>
+                <span class="chip chip-cyan"><i class="fas fa-list-ol"></i> {{ total }} Total</span>
+            </div>
+
+            <!-- Buttons -->
+            <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                <a href="/quiz" class="btn btn-primary btn-lg" id="quiz-again-btn">
+                    <i class="fas fa-rotate"></i> New Random Quiz
+                </a>
+                <a href="/dashboard" class="btn btn-outline btn-lg" id="quiz-dashboard-btn">
+                    <i class="fas fa-gauge"></i> Dashboard
+                </a>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

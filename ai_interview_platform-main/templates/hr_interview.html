@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% block title %}HR Interview Prep — AI Interview Platform{% endblock %}
+
+{% block content %}
+<div class="page-wrapper">
+    <div class="container-main" style="max-width: 960px;">
+        <div class="card-glass">
+
+            <!-- Header -->
+            <div class="card-header" style="margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+                <div class="card-icon icon-purple">
+                    <i class="fas fa-handshake"></i>
+                </div>
+                <div style="flex: 1; min-width: 200px;">
+                    <h2 class="section-title" style="margin-bottom: 0.25rem;">HR Interview Preparation</h2>
+                    <p class="section-subtitle" style="margin-bottom: 0;">
+                        {{ questions|length }} randomly selected questions — new set every visit!
+                        <span class="chip chip-cyan" style="margin-left: 8px;">
+                            <i class="fas fa-shuffle"></i> Randomized
+                        </span>
+                    </p>
+                </div>
+                <a href="/hr_interview" class="btn btn-outline btn-sm" style="flex-shrink:0;">
+                    <i class="fas fa-rotate"></i> Refresh
+                </a>
+            </div>
+
+            <!-- Questions Accordion -->
+            {% set chip_colors = ['chip-cyan','chip-purple','chip-orange','chip-green','chip-teal'] %}
+            <div style="display: flex; flex-direction: column; gap: 1.1rem;">
+                {% for q in questions %}
+                <div class="hr-question-card"
+                     style="background: rgba(255,255,255,0.03);
+                            border: 1px solid var(--border-glass);
+                            border-radius: var(--radius-md);
+                            overflow: hidden;
+                            transition: var(--transition);
+                            cursor: pointer;"
+                     onclick="toggleAnswer({{ loop.index0 }})"
+                     id="card-{{ loop.index0 }}">
+
+                    <!-- Question Row -->
+                    <div style="display: flex; align-items: center; gap: 1rem; padding: 1.2rem 1.5rem;">
+                        <span class="chip {{ chip_colors[loop.index0 % 5] }}"
+                              style="flex-shrink:0; min-width: 86px; justify-content: center;">
+                            <i class="fas fa-circle-question"></i>&nbsp;Q{{ loop.index }}
+                        </span>
+                        <h3 style="font-size: 1.03rem; font-weight: 700; color: var(--text-primary);
+                                   margin: 0; flex: 1; line-height: 1.45;">
+                            {{ q.question }}
+                        </h3>
+                        <i class="fas fa-chevron-down" id="icon-{{ loop.index0 }}"
+                           style="color: var(--text-muted); transition: transform 0.3s ease;
+                                  flex-shrink:0;"></i>
+                    </div>
+
+                    <!-- Answer Tip (hidden, toggle on click) -->
+                    <div id="ans-{{ loop.index0 }}" style="display:none;
+                         border-top: 1px solid var(--border-glass);
+                         background: rgba(34,211,238,0.04);">
+                        <div style="padding: 1.25rem 1.5rem;">
+                            <p style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase;
+                                      letter-spacing: 0.08em; color: var(--cyan); margin-bottom: 0.75rem;">
+                                <i class="fas fa-lightbulb"></i> Expert Answer Tip
+                            </p>
+                            <p style="color: var(--text-secondary); font-size: 0.93rem;
+                                      line-height: 1.75; margin: 0;">
+                                {{ q.tips }}
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Action Buttons -->
+            <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 2rem;
+                        padding-top: 1.5rem; border-top: 1px solid var(--border-glass);">
+                <a href="/hr_interview" class="btn btn-outline">
+                    <i class="fas fa-rotate"></i> Get New Questions
+                </a>
+                <a href="/interview" class="btn btn-primary">
+                    <i class="fas fa-microphone"></i> Start AI Mock Interview
+                </a>
+                <a href="/dashboard" class="btn btn-ghost">
+                    <i class="fas fa-arrow-left"></i> Dashboard
+                </a>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function toggleAnswer(idx) {
+        const ans  = document.getElementById(`ans-${idx}`);
+        const icon = document.getElementById(`icon-${idx}`);
+        const card = document.getElementById(`card-${idx}`);
+        const isOpen = ans.style.display !== 'none';
+        ans.style.display    = isOpen ? 'none' : 'block';
+        icon.style.transform = isOpen ? 'rotate(0deg)' : 'rotate(180deg)';
+        card.style.borderColor = isOpen ? 'var(--border-glass)' : 'var(--border-glow)';
+    }
+
+    // Press R to refresh with new random questions
+    document.addEventListener('keydown', e => {
+        if ((e.key === 'r' || e.key === 'R') && !e.ctrlKey) {
+            window.location.href = '/hr_interview';
+        }
+    });
+</script>
+{% endblock %}

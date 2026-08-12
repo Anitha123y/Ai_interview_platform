@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+
+{% block title %}Leaderboard — AI Interview Platform{% endblock %}
+
+{% block content %}
+<div class="page-wrapper">
+    <div class="container-main">
+        <div class="mb-4 text-center">
+            <h1 class="section-title">
+                <i class="fas fa-trophy text-gold"></i> Global Leaderboard
+            </h1>
+            <p class="section-subtitle">Top performers across AI Quizzes and Video/Voice Interviews</p>
+        </div>
+
+        <div class="grid-2">
+            <!-- Left Panel: Quiz Leaderboard -->
+            <div class="card-glass">
+                <div class="card-header mb-3">
+                    <div class="card-icon icon-purple">
+                        <i class="fas fa-circle-question"></i>
+                    </div>
+                    <div>
+                        <h3 class="fw-800">Quiz Leaderboard</h3>
+                        <p class="text-muted">Top scoring participants in technical quizzes</p>
+                    </div>
+                </div>
+
+                {% if quiz_leaders %}
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Rank</th>
+                                    <th>Player</th>
+                                    <th>Score</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for leader in quiz_leaders %}
+                                    <tr>
+                                        <td>
+                                            <span class="rank-badge {% if loop.index == 1 %}rank-1{% elif loop.index == 2 %}rank-2{% elif loop.index == 3 %}rank-3{% else %}rank-other{% endif %}">
+                                                {{ loop.index }}
+                                            </span>
+                                        </td>
+                                        <td><strong>{{ leader[0] }}</strong></td>
+                                        <td>
+                                            <span class="score-badge">
+                                                <i class="fas fa-star text-gold"></i> {{ leader[1] }}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-ghost text-muted" style="font-size: 2.5rem; margin-bottom: 0.75rem; opacity: 0.5;"></i>
+                        <p class="text-muted fw-600">No scores yet!</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Right Panel: Interview Leaderboard -->
+            <div class="card-glass">
+                <div class="card-header mb-3">
+                    <div class="card-icon icon-cyan">
+                        <i class="fas fa-microphone"></i>
+                    </div>
+                    <div>
+                        <h3 class="fw-800">Interview Leaderboard</h3>
+                        <p class="text-muted">Highest rated AI interview evaluations</p>
+                    </div>
+                </div>
+
+                {% if interview_leaders %}
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Rank</th>
+                                    <th>Player</th>
+                                    <th>Score</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for leader in interview_leaders %}
+                                    <tr>
+                                        <td>
+                                            <span class="rank-badge {% if loop.index == 1 %}rank-1{% elif loop.index == 2 %}rank-2{% elif loop.index == 3 %}rank-3{% else %}rank-other{% endif %}">
+                                                {{ loop.index }}
+                                            </span>
+                                        </td>
+                                        <td><strong>{{ leader[0] }}</strong></td>
+                                        <td>
+                                            <span class="score-badge">
+                                                <i class="fas fa-award text-cyan"></i> {{ leader[1] }}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-ghost text-muted" style="font-size: 2.5rem; margin-bottom: 0.75rem; opacity: 0.5;"></i>
+                        <p class="text-muted fw-600">No scores yet!</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="mt-4 text-center">
+            <a href="/dashboard" class="btn btn-ghost">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

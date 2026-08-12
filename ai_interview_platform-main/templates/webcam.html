@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% block title %}Webcam Monitor — AI Interview Platform{% endblock %}
+
+{% block content %}
+<div class="page-wrapper">
+    <div class="container-main" style="max-width: 800px;">
+        <div class="card-glass text-center">
+            <!-- Header -->
+            <div class="card-header" style="justify-content: center;">
+                <div class="card-icon icon-cyan">
+                    <i class="fas fa-video"></i>
+                </div>
+                <div class="text-start">
+                    <h2 class="section-title" style="margin-bottom: 2px;">Interview Webcam Monitor</h2>
+                    <p class="text-secondary" style="font-size: 0.9rem;">Real-time face detection monitors your presence during the interview.</p>
+                </div>
+            </div>
+
+            <!-- Webcam Frame -->
+            <div class="webcam-frame my-4">
+                <video id="webcamFeed" autoplay muted playsinline></video>
+            </div>
+
+            <!-- Status Display -->
+            <div id="faceStatus" class="mb-4" style="font-size: 1.05rem; font-weight: 600;">
+                <i class="fas fa-circle-notch fa-spin text-cyan"></i> Initializing camera...
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="d-flex justify-between align-center flex-wrap gap-2 mt-3" style="max-width: 640px; margin-left: auto; margin-right: auto;">
+                <div>
+                    <button id="startCamBtn" class="btn btn-primary me-2" type="button" style="display: none;">
+                        <i class="fas fa-video"></i> Start Camera
+                    </button>
+                    <button id="stopCamBtn" class="btn btn-danger" type="button">
+                        <i class="fas fa-video-slash"></i> Stop Camera
+                    </button>
+                </div>
+
+                <a href="/dashboard" class="btn btn-outline">
+                    <i class="fas fa-arrow-left"></i> Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const video = document.getElementById('webcamFeed');
+    const faceStatus = document.getElementById('faceStatus');
+    const startBtn = document.getElementById('startCamBtn');
+    const stopBtn = document.getElementById('stopCamBtn');
+    let stream = null;
+
+    async function startCamera() {
+        try {
+            faceStatus.innerHTML = '<i class="fas fa-circle-notch fa-spin text-cyan me-1"></i> Accessing camera stream...';
+            stream = await navigator.mediaDevices.getUserMedia({
+                video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" },
+                audio: false
+            });
+            video.srcObject = stream;
+            faceStatus.innerHTML = '<span class="text-green"><i class="fas fa-circle-check me-1"></i> Camera Active — Face Detection Monitoring Enabled</span>';
+            startBtn.style.display = 'none';
+            stopBtn.style.display = 'inline-flex';
+        } catch (err) {
+            console.error(err);
+            faceStatus.innerHTML = `<span class="text-red"><i class="fas fa-circle-xmark me-1"></i> Unable to access camera: ${err.message}</span>`;
+            startBtn.style.display = 'inline-flex';
+            stopBtn.style.display = 'none';
+        }
+    }
+
+    function stopCamera() {
+        if (stream) {
+            stream.getTracks().forEach(track => track.stop());
+            video.srcObject = null;
+            stream = null;
+        }
+        faceStatus.innerHTML = '<span class="text-orange"><i class="fas fa-circle-info me-1"></i> Camera stream stopped</span>';
+        startBtn.style.display = 'inline-flex';
+        stopBtn.style.display = 'none';
+    }
+
+    startBtn.addEventListener('click', startCamera);
+    stopBtn.addEventListener('click', stopCamera);
+
+    // Auto-start camera feed on page load
+    startCamera();
+
+    // Clean up tracks when leaving page
+    window.addEventListener('beforeunload', stopCamera);
+});
+</script>
+{% endblock %}

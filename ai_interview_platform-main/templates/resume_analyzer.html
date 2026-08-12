@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+
+{% block title %}Resume Analyzer — AI Interview Platform{% endblock %}
+
+{% block content %}
+<div class="page-wrapper">
+    <div class="container-main">
+        <div class="card-glass mb-4">
+            <div class="card-header mb-4">
+                <div class="card-icon icon-purple">
+                    <i class="fas fa-magnifying-glass-chart"></i>
+                </div>
+                <div>
+                    <h1 class="section-title mb-0">AI Resume Analyzer</h1>
+                    <p class="section-subtitle mb-0">Get instant AI resume feedback, skill mapping, and ATS compatibility analysis</p>
+                </div>
+            </div>
+
+            <form action="/resume_analyzer" method="POST" enctype="multipart/form-data" class="mb-4">
+                <div class="form-group mb-3">
+                    <div class="drop-zone" id="drop-zone">
+                        <i class="fas fa-file-arrow-up icon-purple" style="font-size: 2.8rem; margin-bottom: 0.75rem;"></i>
+                        <p class="fw-700">Drag and drop your resume here</p>
+                        <p class="text-muted text-sm mb-2">or click to browse your files</p>
+                        <small class="chip chip-purple">Supported: PDF</small>
+                        <input type="file" name="resume" accept=".pdf" id="resume-file" required>
+                    </div>
+                    <div id="file-name-display" class="mt-2 text-center text-cyan fw-600"></div>
+                </div>
+
+                <div class="text-center">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="fas fa-wand-magic-sparkles"></i> Analyze with AI
+                    </button>
+                </div>
+            </form>
+
+            {% if result %}
+                <div class="divider"></div>
+
+                <div class="result-analysis mt-4">
+                    <h3 class="fw-800 mb-3"><i class="fas fa-chart-pie text-cyan"></i> Analysis Results</h3>
+
+                    <!-- Prominent ATS Score Display -->
+                    <div id="ats-score-box" class="ats-section card-glass mb-4" style="background: rgba(34,211,238,0.05); display: none;">
+                        <div class="ats-header">
+                            <span class="ats-label"><i class="fas fa-gauge-high"></i> ATS Score</span>
+                            <span class="ats-value" id="ats-score-val">0/100</span>
+                        </div>
+                        <div class="progress-bar-wrap">
+                            <div class="progress-bar-fill" id="ats-score-bar" style="width: 0%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Skills Chips Container -->
+                    <div id="skills-chips-container" class="mb-4" style="display: none;">
+                        <div id="found-skills-box" class="mb-3" style="display: none;">
+                            <h4 class="fw-700 text-green mb-2"><i class="fas fa-circle-check"></i> Found Skills:</h4>
+                            <div class="chips-wrap" id="found-chips"></div>
+                        </div>
+                        <div id="missing-skills-box" class="mb-3" style="display: none;">
+                            <h4 class="fw-700 text-red mb-2"><i class="fas fa-circle-xmark"></i> Missing Skills:</h4>
+                            <div class="chips-wrap" id="missing-chips"></div>
+                        </div>
+                    </div>
+
+                    <!-- Raw Analysis Text Output -->
+                    <div class="output-panel" style="white-space: pre-wrap; font-family: var(--font); color: var(--text-primary); font-size: 0.95rem; line-height: 1.7;" id="raw-result">
+                        {{ result }}
+                    </div>
+                </div>
+            {% endif %}
+
+            <div class="mt-4 pt-3 text-center" style="border-top: 1px solid var(--border-glass);">
+                <a href="/dashboard" class="btn btn-ghost">
+                    <i class="fas fa-arrow-left"></i> Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const fileInput = document.getElementById('resume-file');
+    const fileNameDisplay = document.getElementById('file-name-display');
+    if (fileInput && fileNameDisplay) {
+        fileInput.addEventListener('change', () => {
+            if (fileInput.files.length > 0) {
+                fileNameDisplay.textContent = 'Selected: ' + fileInput.files[0].name;
+            }
+        });
+    }
+
+    // Client-side parsing for result display
+    const rawResultEl = document.getElementById('raw-result');
+    if (rawResultEl) {
+        const text = rawResultEl.innerText || rawResultEl.textContent;
+        
+        // Match ATS Score
+        const scoreMatch = text.match(/ATS\s*Score:\s*(\d+)/i);
+        if (scoreMatch) {
+            const scoreNum = parseInt(scoreMatch[1]);
+            const scoreBox = document.getElementById('ats-score-box');
+            const scoreVal = document.getElementById('ats-score-val');
+            const scoreBar = document.getElementById('ats-score-bar');
+            if (scoreBox && scoreVal && scoreBar) {
+                scoreVal.textContent = scoreNum + '/100';
+                scoreBar.style.width = Math.min(100, Math.max(0, scoreNum)) + '%';
+                scoreBox.style.display = 'block';
+            }
+        }
+
+        // Match Found Skills
+        const foundMatch = text.match(/Found\s*Skills:?\s*([\s\S]*?)(?=Missing\s*Skills|Tips:|$)/i);
+        if (foundMatch && foundMatch[1].trim()) {
+            const foundStr = foundMatch[1].trim();
+            const skills = foundStr.split(/[\n,]+/).map(s => s.trim()).filter(s => s.length > 0);
+            if (skills.length > 0) {
+                const foundBox = document.getElementById('found-skills-box');
+                const foundChips = document.getElementById('found-chips');
+                const container = document.getElementById('skills-chips-container');
+                skills.forEach(skill => {
+                    const chip = document.createElement('span');
+                    chip.className = 'chip chip-green';
+                    chip.innerHTML = '<i class="fas fa-check"></i> ' + skill;
+                    foundChips.appendChild(chip);
+                });
+                foundBox.style.display = 'block';
+                container.style.display = 'block';
+            }
+        }
+
+        // Match Missing Skills
+        const missingMatch = text.match(/Missing\s*Skills:?\s*([\s\S]*?)(?=Tips:|$)/i);
+        if (missingMatch && missingMatch[1].trim()) {
+            const missingStr = missingMatch[1].trim();
+            const skills = missingStr.split(/[\n,]+/).map(s => s.trim()).filter(s => s.length > 0);
+            if (skills.length > 0) {
+                const missingBox = document.getElementById('missing-skills-box');
+                const missingChips = document.getElementById('missing-chips');
+                const container = document.getElementById('skills-chips-container');
+                skills.forEach(skill => {
+                    const chip = document.createElement('span');
+                    chip.className = 'chip chip-red';
+                    chip.innerHTML = '<i class="fas fa-times"></i> ' + skill;
+                    missingChips.appendChild(chip);
+                });
+                missingBox.style.display = 'block';
+                container.style.display = 'block';
+            }
+        }
+    }
+</script>
+{% endblock %}

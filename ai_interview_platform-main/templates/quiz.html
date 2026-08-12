@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+{% block title %}Aptitude Quiz — AI Interview Platform{% endblock %}
+
+{% block content %}
+<div class="page-wrapper">
+    <div class="container-main" style="max-width: 860px;">
+        <div class="card-glass">
+
+            <!-- Header -->
+            <div class="card-header" style="margin-bottom: 2rem;">
+                <div class="card-icon icon-purple">
+                    <i class="fas fa-circle-question"></i>
+                </div>
+                <div>
+                    <h2 class="section-title" style="margin-bottom: 0.25rem;">Aptitude Quiz</h2>
+                    <p class="section-subtitle" style="margin-bottom: 0;">
+                        {{ questions|length }} random questions — fresh set every attempt!
+                        <span class="chip chip-cyan" style="margin-left: 8px;">
+                            <i class="fas fa-shuffle"></i> Randomized
+                        </span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Progress dots -->
+            <div class="quiz-step mb-3">
+                {% for q in questions %}
+                <div class="step-dot {% if loop.first %}active{% endif %}" id="dot-{{ loop.index0 }}"></div>
+                {% endfor %}
+            </div>
+
+            <!-- Question counter -->
+            <p class="text-secondary mb-3" id="q-counter">
+                Question <strong class="text-cyan">1</strong> of {{ questions|length }}
+            </p>
+
+            <form action="/quiz" method="POST" id="quizForm">
+                <!-- Pass total count and correct answers as hidden fields -->
+                <input type="hidden" name="num_questions" value="{{ questions|length }}">
+                {% for q in questions %}
+                <input type="hidden" name="answer_{{ loop.index0 }}" value="{{ q.answer }}">
+                {% endfor %}
+
+                <!-- One card per question, shown one at a time via JS -->
+                {% for q in questions %}
+                {% set q_idx = loop.index0 %}
+                <div class="quiz-question-block" id="qblock-{{ q_idx }}"
+                     style="display: {% if loop.first %}block{% else %}none{% endif %};">
+
+                    <div style="background: rgba(34,211,238,0.06); border-left: 4px solid var(--cyan);
+                                padding: 1.25rem 1.5rem; border-radius: 0 var(--radius-md) var(--radius-md) 0;
+                                margin-bottom: 1.5rem;">
+                        <p style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase;
+                                  letter-spacing: 0.08em; color: var(--cyan); margin-bottom: 0.5rem;">
+                            <i class="fas fa-circle-question"></i> Question {{ loop.index }}
+                        </p>
+                        <h3 style="font-size: 1.15rem; font-weight: 700; color: var(--text-primary); margin: 0;">
+                            {{ q.question }}
+                        </h3>
+                    </div>
+
+                    <!-- Options as clickable tiles -->
+                    <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                        {% for option in q.options %}
+                        <label class="quiz-option" style="cursor: pointer;">
+                            <input type="radio"
+                                   name="selected_{{ q_idx }}"
+                                   value="{{ option }}"
+                                   required
+                                   onchange="markSelected({{ q_idx }})">
+                            <span style="font-size: 1rem;">{{ option }}</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+
+                </div>
+                {% endfor %}
+
+                <!-- Navigation buttons -->
+                <div style="display: flex; justify-content: space-between; align-items: center;
+                            margin-top: 2rem; gap: 1rem; flex-wrap: wrap;">
+                    <button type="button" class="btn btn-ghost" id="prevBtn"
+                            onclick="changeQ(-1)" style="display:none;">
+                        <i class="fas fa-arrow-left"></i> Previous
+                    </button>
+                    <div style="margin-left: auto; display: flex; gap: 1rem;">
+                        <button type="button" class="btn btn-outline" id="nextBtn" onclick="changeQ(1)">
+                            Next <i class="fas fa-arrow-right"></i>
+                        </button>
+                        <button type="submit" class="btn btn-primary btn-lg"
+                                id="submitBtn" style="display:none;">
+                            <i class="fas fa-paper-plane"></i> Submit Quiz
+                        </button>
+                    </div>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const total = {{ questions|length }};
+    let current = 0;
+
+    function changeQ(dir) {
+        // Validate current question answered before moving forward
+        const radios = document.querySelectorAll(`#qblock-${current} input[type=radio]`);
+        const answered = [...radios].some(r => r.checked);
+        if (dir === 1 && !answered) {
+            const firstOpt = radios[0]?.closest('.quiz-option');
+            if (firstOpt) {
+                firstOpt.style.borderColor = 'var(--red)';
+                firstOpt.style.boxShadow = '0 0 0 2px rgba(239,68,68,0.3)';
+                setTimeout(() => {
+                    firstOpt.style.borderColor = '';
+                    firstOpt.style.boxShadow = '';
+                }, 1200);
+            }
+            return;
+        }
+
+        // Hide current, mark dot done
+        document.getElementById(`qblock-${current}`).style.display = 'none';
+        const dot = document.getElementById(`dot-${current}`);
+        dot.classList.remove('active');
+        dot.classList.add('done');
+
+        current = Math.max(0, Math.min(total - 1, current + dir));
+
+        // Show next
+        document.getElementById(`qblock-${current}`).style.display = 'block';
+        document.getElementById(`dot-${current}`).classList.add('active');
+
+        // Update counter
+        document.getElementById('q-counter').innerHTML =
+            `Question <strong class="text-cyan">${current + 1}</strong> of ${total}`;
+
+        // Show/hide buttons
+        document.getElementById('prevBtn').style.display   = current > 0          ? 'inline-flex' : 'none';
+        document.getElementById('nextBtn').style.display   = current < total - 1  ? 'inline-flex' : 'none';
+        document.getElementById('submitBtn').style.display = current === total - 1 ? 'inline-flex' : 'none';
+    }
+
+    function markSelected(qIdx) {
+        // Turn progress dot green when a question is answered
+        const dot = document.getElementById(`dot-${qIdx}`);
+        dot.style.background = 'var(--green)';
+        dot.style.borderColor = 'var(--green)';
+    }
+</script>
+{% endblock %}

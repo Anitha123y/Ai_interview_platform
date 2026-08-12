@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block title %}Verify OTP — AI Interview Platform{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <div class="auth-logo">
+            <i class="fas fa-shield-halved"></i>
+        </div>
+        <h2>Verify OTP</h2>
+        <p class="auth-sub">Enter the 6-digit OTP code sent to your email</p>
+
+        {% if message %}
+            <div class="flash-msg danger" style="margin-bottom: 1.5rem;">
+                <i class="fas fa-circle-xmark"></i> {{ message }}
+            </div>
+        {% endif %}
+
+        <form action="/verify_otp" method="POST">
+            <div class="form-group">
+                <label class="form-label" for="otp">One-Time Password</label>
+                <div class="input-wrap">
+                    <input type="text" id="otp" name="otp" class="form-control otp-input form-control-no-icon" maxlength="6" placeholder="000000" required autocomplete="one-time-code">
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block" style="margin-top: 1.5rem;">
+                <i class="fas fa-shield-check"></i> Verify OTP
+            </button>
+        </form>
+
+        <div class="auth-divider"></div>
+
+        <p class="auth-sub" style="margin-bottom: 0;">
+            Didn't receive code? <a href="/forgot_password" class="auth-link">Resend OTP</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

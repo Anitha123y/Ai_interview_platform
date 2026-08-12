@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}AI Mock Interview — AI Interview Platform{% endblock %}
+
+{% block content %}
+<div class="page-wrapper">
+    <div class="container-main" style="max-width: 850px;">
+        <div class="card-glass">
+            <div class="card-header" style="margin-bottom: 2rem;">
+                <div class="card-icon icon-cyan">
+                    <i class="fas fa-microphone"></i>
+                </div>
+                <div>
+                    <h2 class="section-title" style="margin-bottom: 0.25rem;">AI Mock Interview</h2>
+                    <p class="section-subtitle" style="margin-bottom: 0;">Answer the technical interview questions below to evaluate your proficiency.</p>
+                </div>
+            </div>
+
+            <form action="/interview" method="POST">
+                {% for q in questions %}
+                    {% set i = loop.index0 %}
+                    <div class="form-group" style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-glass); border-radius: var(--radius-md); padding: 1.5rem; margin-bottom: 1.5rem;">
+                        <div class="d-flex align-center gap-2 mb-2">
+                            <span class="chip chip-cyan">
+                                <i class="fas fa-hashtag"></i> Question {{ loop.index }}
+                            </span>
+                        </div>
+                        <label class="form-label" style="font-size: 1.05rem; font-weight: 600; text-transform: none; color: var(--text-primary); margin-bottom: 1rem; display: block;">
+                            {{ q.question }}
+                        </label>
+                        <textarea 
+                            name="answer{{ i }}" 
+                            class="form-control form-control-no-icon" 
+                            rows="4" 
+                            placeholder="Type your answer..."
+                            required></textarea>
+                    </div>
+                {% endfor %}
+
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-primary btn-lg btn-block">
+                        <i class="fas fa-paper-plane"></i> Submit Answers
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

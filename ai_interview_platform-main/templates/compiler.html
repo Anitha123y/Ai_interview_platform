@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+
+{% block title %}Online Compiler — AI Interview Platform{% endblock %}
+
+{% block content %}
+<div class="page-wrapper">
+    <div class="container-main">
+        <div class="card-glass">
+            <!-- Header -->
+            <div class="card-header">
+                <div class="card-icon icon-cyan">
+                    <i class="fas fa-code"></i>
+                </div>
+                <div>
+                    <h2 class="section-title" style="margin-bottom: 2px;">Online Code Compiler</h2>
+                    <p class="text-secondary" style="font-size: 0.9rem;">Write, run, and evaluate your code in Python, C++, or Java.</p>
+                </div>
+            </div>
+
+            <!-- Form -->
+            <form id="codeForm" action="/run_code" method="POST" onsubmit="event.preventDefault(); runCode();">
+                <!-- Language Selector -->
+                <div class="form-group mb-3">
+                    <label class="form-label">Select Programming Language</label>
+                    <div class="lang-selector">
+                        <button type="button" class="lang-btn active" data-lang="python" onclick="setLanguage('python', this)">
+                            <i class="fab fa-python"></i> Python
+                        </button>
+                        <button type="button" class="lang-btn" data-lang="cpp" onclick="setLanguage('cpp', this)">
+                            <i class="fas fa-code"></i> C++
+                        </button>
+                        <button type="button" class="lang-btn" data-lang="java" onclick="setLanguage('java', this)">
+                            <i class="fab fa-java"></i> Java
+                        </button>
+                    </div>
+                    <input type="hidden" id="language" name="language" value="python">
+                </div>
+
+                <!-- Compiler Layout (2-col grid) -->
+                <div class="compiler-layout">
+                    <!-- Left: Code Editor -->
+                    <div>
+                        <label class="form-label" for="code">
+                            <i class="fas fa-terminal text-cyan"></i> Code Editor
+                        </label>
+                        <textarea id="code" name="code" class="code-editor" rows="14" placeholder='print("Hello, World!")' spellcheck="false">print("Hello, World!")</textarea>
+                    </div>
+
+                    <!-- Right: Output Panel -->
+                    <div>
+                        <label class="form-label">
+                            <i class="fas fa-desktop text-green"></i> Output
+                        </label>
+                        <div id="output" class="output-panel">Output will appear here...</div>
+                    </div>
+                </div>
+
+                <!-- Run Button -->
+                <div class="mt-3 text-end">
+                    <button type="button" id="runBtn" class="btn btn-primary btn-lg" onclick="runCode()">
+                        <i class="fas fa-play"></i> Run Code
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+const templates = {
+    python: `print("Hello, World!")`,
+    cpp: `#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << "Hello, World!" << endl;\n    return 0;\n}`,
+    java: `public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello, World!");\n    }\n}`
+};
+
+function setLanguage(lang, btnElement) {
+    document.getElementById('language').value = lang;
+    const buttons = document.querySelectorAll('.lang-btn');
+    buttons.forEach(btn => btn.classList.remove('active'));
+    btnElement.classList.add('active');
+
+    const codeEditor = document.getElementById('code');
+    if (templates[lang]) {
+        codeEditor.value = templates[lang];
+    }
+}
+
+async function runCode() {
+    const code = document.getElementById('code').value;
+    const language = document.getElementById('language').value;
+    const outputDiv = document.getElementById('output');
+    const runBtn = document.getElementById('runBtn');
+
+    outputDiv.textContent = "Compiling and executing code...";
+    runBtn.disabled = true;
+    runBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Running...';
+
+    try {
+        const formData = new FormData();
+        formData.append("code", code);
+        formData.append("language", language);
+
+        const response = await fetch("/run_code", {
+            method: "POST",
+            body: formData
+        });
+
+        const result = await response.text();
+        outputDiv.textContent = result || "Program finished with no output.";
+    } catch (error) {
+        outputDiv.textContent = "Error running code: " + error.message;
+    } finally {
+        runBtn.disabled = false;
+        runBtn.innerHTML = '<i class="fas fa-play"></i> Run Code';
+    }
+}
+</script>
+{% endblock %}
